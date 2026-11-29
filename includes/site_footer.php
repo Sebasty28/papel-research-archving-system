@@ -809,4 +809,7 @@ require_once ROOT_PATH.'/includes/session_timer.php';
 require ROOT_PATH.'/includes/accessibility.php';
 // Corpus is hidden for signed-out visitors to prevent Groq token abuse.
 if (current_user()) require_once ROOT_PATH.'/includes/corpus_widget.php';
+if (!defined('PAPEL_PAPER_PREVIEW')) {
+    require_once ROOT_PATH.'/includes/survey_invite.php';
+}
 ?>

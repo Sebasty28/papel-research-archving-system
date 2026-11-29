@@ -97,8 +97,8 @@ function csp_nonce(): string {
                "style-src 'self' 'nonce-{$nonce}' https://cdn.jsdelivr.net; " .
                "font-src 'self' https://cdn.jsdelivr.net; " .
                "img-src 'self' data: blob: https://lh3.googleusercontent.com; " .
-               "connect-src 'self' https://api.groq.com https://www.googleapis.com{$proxyOrigin}; " .
-               "frame-src 'self' https://drive.google.com{$rcFrame}; " .
+               "connect-src 'self' https://api.groq.com https://www.googleapis.com https://docs.google.com{$proxyOrigin}; " .
+               "frame-src 'self' https://drive.google.com https://docs.google.com{$rcFrame}; " .
                "frame-ancestors 'self'; " .
                "form-action 'self'; " .
                "base-uri 'self'; " .
