@@ -1001,24 +1001,61 @@ body.an-preview-resizing.is-row { cursor: row-resize; }
 .an-chip a { color: var(--maroon); text-decoration: none; font-weight: 600; line-height: 1; }
 .an-clear { margin-left: auto; color: var(--maroon); font-size: .6875rem; }
 
-/* ---- Headline figures ---- */
+/* ---- Headline figures ----
+   Each tile is a stat-tile (dataviz skill: label, value, delta, trend), not a
+   plain number in a box: an icon chip carries the metric's identity and the
+   tile's own tint carries its state, so the row reads as data at a glance
+   rather than as five identical rectangles. The state colour is the one the
+   number already means -- ok/warn/bad from includes/theme.php -- never a 5th
+   arbitrary hue, which is why there is no nth-child palette here any more.
+   Proportional figures, not tabular-nums: tabular gives every digit a `0`'s
+   width, which looks loose at this display size (dataviz skill); tabular-nums
+   is for columns that must align, which a lone tile value is not. */
 .an-tiles {
-    display: grid; gap: .75rem; margin-bottom: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    display: grid; gap: .875rem; margin-bottom: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 }
-.an-tile { min-width: 0; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-card, 8px); padding: 1rem; overflow: hidden; }
+.an-tile {
+    position: relative; min-width: 0; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--r-card, 8px); padding: 1.1rem 1.1rem 1rem;
+    box-shadow: 0 1px 3px rgba(51, 0, 0, .05);
+    /* Neutral by default: colour is reserved for the three state tiles
+       (approved/review/returned), never spent on a total or a duration, or
+       every tile that shares the brand accent reads as one more of the same
+       colour instead of as a distinct figure (dataviz skill: status colours
+       are reserved, never a stand-in for a plain count). */
+    --tile-tint: var(--grey); --tile-text: var(--ink);
+}
+.an-tile.is-ok   { --tile-tint: var(--ok-text);   --tile-text: var(--ok-text); }
+.an-tile.is-warn { --tile-tint: var(--warn-text); --tile-text: var(--warn-text); }
+.an-tile.is-bad  { --tile-tint: var(--bad-text);  --tile-text: var(--bad-text); }
+.an-tile::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: var(--tile-tint);
+}
+.an-tile-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.1rem; height: 2.1rem; margin-bottom: .6rem; border-radius: 8px;
+    background: color-mix(in srgb, var(--tile-tint) 14%, var(--white));
+    color: var(--tile-text); font-size: 1.15rem;
+}
 .an-tile-label {
     font-size: .6875rem; text-transform: uppercase; letter-spacing: .04em;
-    color: var(--grey); display: block; margin-bottom: .25rem;
+    color: var(--grey); display: block; margin-bottom: .3rem; font-weight: 600;
 }
 .an-tile-value {
-    font-family: var(--font-head); font-size: 1.625rem; font-weight: 600;
-    color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums;
+    font-family: var(--font-head); font-size: 1.875rem; font-weight: 700;
+    color: var(--ink); line-height: 1.1;
     display: block; overflow-wrap: anywhere;
 }
-.an-tile-note { display: block; font-size: .6875rem; color: var(--grey); margin-top: .35rem; overflow-wrap: anywhere; }
+.an-tile-note { display: block; font-size: .75rem; color: var(--grey); margin-top: .4rem; overflow-wrap: anywhere; min-height: 1.1em; }
 .an-tile-note.is-up { color: var(--ok-text); }
 .an-tile-note.is-down { color: var(--bad-text); }
+.an-tile-spark { display: block; height: 2.25rem; margin-top: .55rem; }
+.an-tile-spark canvas { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .an-tile { transition: none; } }
 
 /* ---- Cards ---- */
 .an-card { min-width: 0; background: var(--white); border: 1px solid var(--border); border-radius: var(--r-card, 8px); margin-bottom: 1rem; overflow: hidden; }
@@ -1279,7 +1316,9 @@ body.an-preview-resizing.is-row { cursor: row-resize; }
     .an-filter { flex: 1 1 100%; }
     .an-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
     .an-tile { min-width: 0; padding: .75rem; }
+    .an-tile-icon { width: 1.75rem; height: 1.75rem; font-size: 1rem; margin-bottom: .4rem; }
     .an-tile-value { font-size: 1.4rem; }
+    .an-tile-spark { height: 1.75rem; }
     .an-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
     .an-card { min-width: 0; margin-bottom: .75rem; }
     .an-card-head { flex-wrap: wrap; padding: .75rem; }
@@ -1351,14 +1390,6 @@ body.an-preview-resizing.is-row { cursor: row-resize; }
 .an-tab-panel .an-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--an-accent) 3%, var(--white)); }
 .an-tab-panel .an-table tbody tr:hover { background: color-mix(in srgb, var(--an-accent) 10%, var(--white)); }
 .an-grid--tables { grid-template-columns: minmax(0, 1fr); }
-#anPanelOverview .an-tile { border-top: 3px solid var(--an-tile-accent, var(--maroon-surface)); box-shadow: 0 2px 8px rgba(51, 0, 0, .05); }
-#anPanelOverview .an-tile-value { color: color-mix(in srgb, var(--an-tile-accent, var(--maroon-surface)) 65%, var(--ink)); }
-#anPanelOverview .an-tile:nth-child(1) { --an-tile-accent: var(--maroon-surface); }
-#anPanelOverview .an-tile:nth-child(2) { --an-tile-accent: #2e7d32; }
-#anPanelOverview .an-tile:nth-child(3) { --an-tile-accent: #0d7377; }
-#anPanelOverview .an-tile:nth-child(4) { --an-tile-accent: #9c3e20; }
-#anPanelOverview .an-tile:nth-child(5) { --an-tile-accent: #315a86; }
-#anPanelOverview .an-tile:nth-child(6) { --an-tile-accent: #6d3d83; }
 #anPanelOverview .an-chart-card:nth-child(2) { --an-accent: #315a86; }
 #anPanelOverview .an-chart-card:nth-child(3) { --an-accent: #2e7d32; }
 #anPanelOverview .an-chart-card:nth-child(4) { --an-accent: #6d3d83; }
@@ -1609,39 +1640,59 @@ body.an-preview-resizing.is-row { cursor: row-resize; }
 
     <div class="an-tab-panel" role="tabpanel" id="anPanelOverview" aria-labelledby="anTabOverview" data-an-tab-panel="overview">
 
-    <!-- ---- Headline figures ---- -->
+    <!-- ---- Headline figures ----
+         Each tile carries the status colour the number itself already means
+         (ok/warn/bad from includes/theme.php), not an arbitrary 5th hue, so
+         colour reinforces what the figure says rather than just telling tiles
+         apart. Submissions, being the total rather than a state, keeps the
+         brand accent. An icon chip and a recognisable glyph are what make the
+         row read as data at a glance instead of as a form's summary line. -->
     <div class="an-tiles">
-        <div class="an-tile">
+        <div class="an-tile" data-tile="total">
+            <span class="an-tile-icon material-symbols-outlined" aria-hidden="true">description</span>
             <span class="an-tile-label">Submissions</span>
             <span class="an-tile-value"><?= number_format($totalSubs) ?></span>
             <?php if ($openDrafts && !$filtered): ?>
                 <span class="an-tile-note"><?= number_format($openDrafts) ?> more still in draft</span>
+            <?php else: ?>
+                <span class="an-tile-note">&nbsp;</span>
+            <?php endif; ?>
+            <?php if (count($monthlyData) >= 2): ?>
+                <span class="an-tile-spark"><canvas id="tileSparkline" aria-hidden="true"></canvas></span>
             <?php endif; ?>
         </div>
-        <div class="an-tile">
+        <div class="an-tile is-ok" data-tile="approved">
+            <span class="an-tile-icon material-symbols-outlined" aria-hidden="true">check_circle</span>
             <span class="an-tile-label">Approved</span>
             <span class="an-tile-value"><?= number_format($approved) ?></span>
             <span class="an-tile-note"><?= (int)$approvalPct ?>% of these submissions</span>
         </div>
-        <div class="an-tile">
+        <div class="an-tile is-warn" data-tile="review">
+            <span class="an-tile-icon material-symbols-outlined" aria-hidden="true">hourglass_top</span>
             <span class="an-tile-label">In review</span>
             <span class="an-tile-value"><?= number_format($pending) ?></span>
+            <span class="an-tile-note">&nbsp;</span>
         </div>
-        <div class="an-tile">
+        <div class="an-tile is-bad" data-tile="returned">
+            <span class="an-tile-icon material-symbols-outlined" aria-hidden="true">assignment_return</span>
             <span class="an-tile-label">Returned</span>
             <span class="an-tile-value"><?= number_format($returned) ?></span>
             <span class="an-tile-note">sent back for revision</span>
         </div>
-        <div class="an-tile">
+        <div class="an-tile" data-tile="speed">
+            <span class="an-tile-icon material-symbols-outlined" aria-hidden="true">speed</span>
             <span class="an-tile-label">Average time to approval</span>
             <span class="an-tile-value"><?= $avgDays !== null ? e($avgDays) : 'N/A' ?></span>
             <span class="an-tile-note"><?= $avgDays !== null ? 'days' : 'not recorded yet' ?></span>
         </div>
     </div>
 
-    <?php $renderOverallInsight('overall-overview'); ?>
-
-    <!-- ---- Charts ---- -->
+    <!-- ---- Charts ----
+         The AI insight paragraph used to sit here, between the tiles and every
+         chart, which pushed Figure 1 below the fold on an ordinary window: the
+         page read as a KPI list with a caption, not a dashboard. It is now
+         after the grid, so the first chart is visible alongside the tiles
+         without scrolling; nothing about the insight itself changed. -->
     <div class="an-grid">
         <div class="an-card an-chart-card" data-an-card="timeline">
             <div class="an-card-head">
@@ -1738,6 +1789,8 @@ body.an-preview-resizing.is-row { cursor: row-resize; }
             </div>
         </div>
     </div>
+
+    <?php $renderOverallInsight('overall-overview'); ?>
 
     </div><!-- Overview tab -->
 
@@ -2717,7 +2770,7 @@ document.addEventListener('DOMContentLoaded', function () {
                      status: 'statusChart', programs: 'programChart' };
 
     /* ---- Descriptive / Predictive / Prescriptive charts ---- */
-    var extraCanvases = { stageQueue: 'stageQueueChart' };
+    var extraCanvases = { stageQueue: 'stageQueueChart', sparkline: 'tileSparkline' };
 
     function drawExtra(c) {
         Object.keys(extraCanvases).forEach(function (key) {
@@ -2726,11 +2779,43 @@ document.addEventListener('DOMContentLoaded', function () {
             var existing = Chart.getChart(el);
             if (existing) existing.destroy();
 
-            var rows = (data[key] || []);
+            var rows = (data[key === 'sparkline' ? 'monthly' : key] || []);
             if (key === 'trendLine') rows = data.trendLine || {};
 
             var tip = { backgroundColor: c.ink, titleColor: '#fff', bodyColor: '#fff',
                         borderColor: c.border, borderWidth: 1, cornerRadius: 6, padding: 10 };
+
+            if (key === 'sparkline') {
+                /* The Submissions tile's own trend (dataviz skill: stat tile =
+                   value + delta + sparkline), the last 8 months at most so a
+                   long history does not flatten the recent shape. One series,
+                   no axes, no legend: the tile's value and label already carry
+                   the numbers this exists only to shape. */
+                var pts = rows.slice(-8);
+                new Chart(el, {
+                    type: 'line',
+                    data: { labels: pts.map(function (r) { return r.label; }),
+                        /* A line is a mark and keeps --maroon, never the fill
+                           token --maroon-surface: --maroon lifts to white
+                           under Old Night so the line stays visible there,
+                           which is the whole reason the two tokens differ
+                           (see Styling in CLAUDE.md). */
+                        datasets: [{ data: pts.map(function (r) { return r.value; }),
+                            borderColor: c.maroon, backgroundColor: 'transparent',
+                            borderWidth: 2, pointRadius: 0, pointHoverRadius: 3,
+                            pointHoverBackgroundColor: c.maroon, pointHoverBorderWidth: 0,
+                            tension: .35, fill: false }] },
+                    options: { responsive: true, maintainAspectRatio: false,
+                        animation: { duration: 250 },
+                        interaction: { intersect: false, mode: 'index' },
+                        plugins: { legend: { display: false },
+                            tooltip: Object.assign({}, tip, { displayColors: false,
+                                callbacks: { title: function (items) { return items[0].label; },
+                                             label: function (item) { return item.parsed.y + ' submission' + (item.parsed.y === 1 ? '' : 's'); } } }) },
+                        scales: { x: { display: false }, y: { display: false, beginAtZero: true } } }
+                });
+                return;
+            }
 
             if (key === 'stageQueue') {
                 new Chart(el, {
