@@ -1281,11 +1281,24 @@ body.an-preview-resizing.is-row { cursor: row-resize; }
 .an-insight-controls > small:first-child { flex: 1 1 160px; }
 .an-insight-controls .an-new-insight { border: 1px solid var(--maroon); color: var(--maroon); background: var(--white); font-weight: 600; border-radius: 6px; padding: .5rem .8rem; }
 .an-insight-controls .an-new-insight:hover { background: var(--maroon); color: var(--white); }
-.an-insight-status { flex-basis: 100%; }
+.an-insight-status:empty { flex-basis: 0; }
+.an-insight-status:not(:empty) { flex-basis: 100%; }
 .an-overall-insight .an-chart-insight { border: 1px solid var(--border); }
 .an-overall-insight .an-insight-heading { display: none; }
 .an-field-scroll { height: 20rem; overflow-y: auto; scrollbar-width: thin; }
 @media(max-width: 600px) { .an-card-body { padding: .9rem; } .an-chart { height: 18rem; } }
+
+/* Every chart card in a row stretches to the row's tallest card, and the
+   insight footer stays pinned to the bottom, so the "New insight" buttons
+   line up however long the AI text runs. Collapsed cards are left at their
+   own height, or collapsing one would leave its open partner's white space
+   beside a card that looks empty. */
+.an-grid { align-items: stretch; }
+.an-chart-card[data-collapsed="1"] { align-self: start; }
+.an-chart-card,
+.an-chart-card > .an-card-content { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.an-chart-card > .an-card-body { display: flex; flex-direction: column; flex: 1 1 auto; }
+.an-chart-card .an-card-body > .an-chart-insight { margin-top: auto; }
 
 
 /* Analytics controls share a restrained five-pixel radius. */
